@@ -7,10 +7,27 @@
   box-sizing: border-box;
 }
 
-html,
+@font-face {
+  font-family: Inter;
+  src: url("../fonts/inter-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+html {
+  background: #1c1917;
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+  scrollbar-gutter: stable;
+}
+
+html.modal-open {
+  overflow: hidden;
+}
+
 body {
-  overflow-x: hidden;
-  max-width: 100vw;
+  font-family: Inter, system-ui, sans-serif;
+  overflow-x: clip;
 }
 
 img {
@@ -72,97 +89,13 @@ img {
   animation: pulse-glow-path 3s ease-in-out infinite 2s;
 }
 
-/* Electrons - glowing particles traveling clean paths */
-.electron {
-  position: absolute;
-  width: 5px;
-  height: 5px;
-  background: #f59e0b;
-  border-radius: 50%;
-  box-shadow:
-    0 0 10px #f59e0b,
-    0 0 20px #f59e0b,
-    0 0 30px rgba(245, 158, 11, 0.6);
-}
-
-/* Circuit connection nodes - pulsing dots at intersections */
-.circuit-node {
-  position: absolute;
-  width: 4px;
-  height: 4px;
-  background: #fb923cc6;
-  border-radius: 50%;
-  box-shadow:
-    0 0 8px rgba(251, 146, 60, 0.633),
-    0 0 12px rgba(251, 146, 60, 0.385);
-  animation: node-pulse 2s ease-in-out infinite;
-  top: 50%;
-  left: 50%;
-}
-
-.node-1 {
-  transform: translate(-60px, -20px);
-  animation-delay: 0s;
-}
-.node-2 {
-  transform: translate(0px, -10px);
-  animation-delay: 0.4s;
-}
-.node-3 {
-  transform: translate(40px, 5px);
-  animation-delay: 0.8s;
-}
-.node-4 {
-  transform: translate(-30px, 20px);
-  animation-delay: 1.2s;
-}
-
-/* Animations */
-@keyframes electron-move {
-  0% {
-    offset-distance: 0%;
-    opacity: 0;
-    transform: scale(0.5);
-  }
-  5% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  95% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  100% {
-    offset-distance: 100%;
-    opacity: 0;
-    transform: scale(0.5);
-  }
-}
-
 @keyframes pulse-glow-path {
   0%,
   100% {
     opacity: 0.3;
-    filter: drop-shadow(0 0 2px rgba(245, 158, 11, 0.4));
   }
   50% {
     opacity: 0.6;
-    filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.6));
-  }
-}
-
-@keyframes node-pulse {
-  0%,
-  100% {
-    transform: translate(var(--x, 0), var(--y, 0)) scale(1);
-    opacity: 0.7;
-  }
-  50% {
-    transform: translate(var(--x, 0), var(--y, 0)) scale(1.8);
-    opacity: 1;
-    box-shadow:
-      0 0 12px rgba(251, 146, 60, 1),
-      0 0 20px rgba(251, 146, 60, 0.6);
   }
 }
 
@@ -170,7 +103,7 @@ img {
 .scan-line {
   position: absolute;
   top: 50%;
-  left: -100%;
+  left: 0;
   width: 200%;
   height: 1px;
   background: linear-gradient(
@@ -185,11 +118,11 @@ img {
 }
 
 @keyframes scan-horizontal {
-  0% {
-    left: -100%;
+  from {
+    transform: translateX(-50%);
   }
-  100% {
-    left: 100%;
+  to {
+    transform: translateX(50%);
   }
 }
 
@@ -284,64 +217,49 @@ img {
   }
 }
 
-/* Scroll Animations */
+/* Intro and one-time scroll reveals */
 .animate-in {
-  opacity: 0;
-  transform: translateY(30px);
-  animation: slide-up 0.8s ease forwards;
+  position: relative;
+  animation: slide-up 0.45s ease-out backwards;
 }
 
-.animate-in:nth-child(2) {
-  animation-delay: 0.2s;
+.animate-in + .animate-in {
+  animation-delay: 60ms;
 }
-.animate-in:nth-child(3) {
-  animation-delay: 0.4s;
+
+.animate-in + .animate-in + .animate-in {
+  animation-delay: 120ms;
+}
+
+.animate-on-scroll.is-revealed {
+  animation: slide-up 0.32s ease-out;
 }
 
 @keyframes slide-up {
-  to {
-    opacity: 1;
-    transform: translateY(0);
+  from {
+    opacity: 0.75;
+    transform: translateY(12px);
   }
 }
 
-.animate-on-scroll {
-  opacity: 0;
-  transform: translateY(30px);
-  transition:
-    opacity 0.6s ease,
-    transform 0.6s ease;
+.hero-motion-paused :is(.geometric-shape, .animate-wave, .subtle-bounce) {
+  animation-play-state: paused;
 }
 
-.animate-on-scroll.visible {
-  opacity: 1;
-  transform: translateY(0);
+#header-sentinel {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 50px;
+  pointer-events: none;
 }
 
-/* Staggered animation delays for children */
-.animate-on-scroll:nth-child(1) {
-  transition-delay: 0s;
-}
-.animate-on-scroll:nth-child(2) {
-  transition-delay: 0.1s;
-}
-.animate-on-scroll:nth-child(3) {
-  transition-delay: 0.2s;
-}
-.animate-on-scroll:nth-child(4) {
-  transition-delay: 0.3s;
-}
-.animate-on-scroll:nth-child(5) {
-  transition-delay: 0.4s;
-}
-.animate-on-scroll:nth-child(6) {
-  transition-delay: 0.5s;
+#header {
+  transition: background-color 0.2s ease;
 }
 
-/* Header scrolled state */
-.header-scrolled {
-  background-color: rgba(28, 25, 23, 0.95) !important;
-  backdrop-filter: blur(12px);
+#header.header-scrolled,
+#header.header-menu-open {
+  background-color: #1c1917;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
 }
 
@@ -357,7 +275,7 @@ img {
   background: rgba(146, 64, 14, 0.18);
   border: 1px solid rgba(180, 83, 9, 0.35);
   border-radius: 999px;
-  transition: all 0.25s ease;
+  transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
   cursor: default;
 }
 
@@ -370,6 +288,10 @@ img {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+
+.skill-tag-icon use[href="#tech-github-original"] {
+  fill: currentColor;
 }
 
 .skill-tag:hover {
@@ -420,7 +342,6 @@ img {
 /* Toast Styles */
 .toast {
   background: rgba(28, 25, 23, 0.95);
-  backdrop-filter: blur(12px);
   border: 1px solid rgba(217, 119, 6, 0.3);
   border-radius: 0.5rem;
   padding: 1rem 1.5rem;
@@ -537,42 +458,30 @@ img {
   align-items: center;
   justify-content: center;
   color: #fbbf24;
-  backdrop-filter: blur(4px);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
 }
 
 /* Mobile menu animation */
 #mobile-menu {
-  max-height: 0;
-  overflow: hidden;
-  transition:
-    max-height 0.3s ease,
-    opacity 0.3s ease;
+  position: absolute;
+  inset: 100% 0 auto;
+  background-color: #1c1917;
+  visibility: hidden;
   opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s 0.2s;
 }
 
 #mobile-menu.open {
-  max-height: 300px;
+  visibility: visible;
   opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0s;
 }
 
 /* Subtle bounce for scroll-down chevron */
 .subtle-bounce {
-  opacity: 0;
-  animation:
-    arrow-entrance 0.4s ease forwards 0.8s,
-    subtle-bounce 1.5s ease-in-out infinite 1.5s;
-}
-
-@keyframes arrow-entrance {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  animation: subtle-bounce 1.5s ease-in-out 3 0.5s;
 }
 
 @keyframes subtle-bounce {
@@ -606,7 +515,7 @@ textarea {
 
 /* Waving hand animation */
 .animate-wave {
-  animation: wave 2.5s ease-in-out infinite;
+  animation: wave 2.5s ease-in-out 2;
   transform-origin: 70% 70%;
 }
 
@@ -734,13 +643,12 @@ nav,
   border-radius: 50%;
   border: 1px solid rgba(180, 83, 9, 0.5);
   background: rgba(41, 37, 36, 0.9);
-  backdrop-filter: blur(4px);
   color: #fbbf24;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: opacity 0.2s ease, transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
   opacity: 0;
 }
 
@@ -771,7 +679,7 @@ nav,
   overflow: hidden;
   cursor: pointer;
   border: 2px solid rgba(180, 83, 9, 0.25);
-  transition: all 0.3s ease;
+  transition: transform 0.25s ease, border-color 0.25s ease;
   background: #1c1917;
 }
 
@@ -830,18 +738,22 @@ nav,
   align-items: center;
   justify-content: center;
   opacity: 0;
-  transition: opacity 0.3s ease;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s ease, visibility 0s 0.2s;
 }
 
 .cert-modal-overlay.active {
   opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
 }
 
 .cert-modal-backdrop {
   position: absolute;
   inset: 0;
   background: rgba(12, 10, 9, 0.85);
-  backdrop-filter: blur(12px);
 }
 
 .cert-modal-content {
@@ -865,13 +777,12 @@ nav,
   border-radius: 50%;
   border: 1px solid rgba(180, 83, 9, 0.5);
   background: rgba(41, 37, 36, 0.9);
-  backdrop-filter: blur(4px);
   color: #fbbf24;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .cert-modal-close:hover {
@@ -928,13 +839,12 @@ nav,
   border-radius: 50%;
   border: 1px solid rgba(180, 83, 9, 0.5);
   background: rgba(41, 37, 36, 0.9);
-  backdrop-filter: blur(4px);
   color: #fbbf24;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .cert-modal-arrow:hover {
@@ -1034,18 +944,22 @@ nav,
   align-items: center;
   justify-content: center;
   opacity: 0;
-  transition: opacity 0.3s ease;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s ease, visibility 0s 0.2s;
 }
 
 .proj-modal-overlay.active {
   opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
 }
 
 .proj-modal-backdrop {
   position: absolute;
   inset: 0;
   background: rgba(12, 10, 9, 0.88);
-  backdrop-filter: blur(14px);
 }
 
 .proj-modal-content {
@@ -1069,13 +983,12 @@ nav,
   border-radius: 50%;
   border: 1px solid rgba(180, 83, 9, 0.5);
   background: rgba(41, 37, 36, 0.9);
-  backdrop-filter: blur(4px);
   color: #fbbf24;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .proj-modal-close:hover {
@@ -1116,13 +1029,12 @@ nav,
   border-radius: 50%;
   border: 1px solid rgba(180, 83, 9, 0.5);
   background: rgba(41, 37, 36, 0.9);
-  backdrop-filter: blur(4px);
   color: #fbbf24;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .proj-modal-arrow:hover {
@@ -1171,5 +1083,19 @@ nav,
   .project-gallery-hint-icon {
     width: 40px;
     height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html,
+  .cert-carousel {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }
