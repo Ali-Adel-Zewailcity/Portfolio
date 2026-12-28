@@ -2,6 +2,9 @@
 var yearEl = document.getElementById("current-year");
 if (yearEl) yearEl.textContent = new Date().getFullYear();
 
+var certificateGallery = createGallery("cert");
+var projectGallery = createGallery("proj");
+
 renderSkillsSection();
 renderCertificatesSection();
 setupHeader();
@@ -568,122 +571,11 @@ function renderCertificatesSection() {
     thumbs[i].addEventListener("click", function () {
       var pi = parseInt(this.getAttribute("data-provider"));
       var ci = parseInt(this.getAttribute("data-index"));
-      openCertModal(providers, pi, ci);
+      var provider = providers[pi];
+      certificateGallery.open(provider.certificates, provider.name, ci);
     });
   }
-
-  // Setup modal controls
-  setupCertModal();
-
 }
-
-// ==================== CERTIFICATE MODAL ====================
-var certModalState = { providers: null, providerIndex: 0, certIndex: 0 };
-
-function openCertModal(providers, providerIndex, certIndex) {
-  certModalState.providers = providers;
-  certModalState.providerIndex = providerIndex;
-  certModalState.certIndex = certIndex;
-
-  var modal = document.getElementById("cert-modal");
-  if (!modal) return;
-  updateCertModal();
-  modal.classList.add("active");
-  document.documentElement.classList.add("modal-open");
-}
-
-function updateCertModal() {
-  var provider = certModalState.providers[certModalState.providerIndex];
-  var cert = provider.certificates[certModalState.certIndex];
-
-  var img = document.getElementById("cert-modal-img");
-  var title = document.getElementById("cert-modal-title");
-  var desc = document.getElementById("cert-modal-desc");
-  var counter = document.getElementById("cert-modal-counter");
-  var prevBtn = document.getElementById("cert-modal-prev");
-  var nextBtn = document.getElementById("cert-modal-next");
-
-  if (img) {
-    img.src = optimizedImage(cert.image);
-    img.alt = cert.title;
-  }
-  if (title) title.textContent = cert.title;
-  if (desc) desc.textContent = cert.description;
-  if (counter)
-    counter.textContent =
-      provider.name +
-      " — " +
-      (certModalState.certIndex + 1) +
-      " / " +
-      provider.certificates.length;
-
-  // Show/hide arrows
-  if (prevBtn)
-    prevBtn.style.visibility =
-      certModalState.certIndex > 0 ? "visible" : "hidden";
-  if (nextBtn)
-    nextBtn.style.visibility =
-      certModalState.certIndex < provider.certificates.length - 1
-        ? "visible"
-        : "hidden";
-}
-
-function closeCertModal() {
-  var modal = document.getElementById("cert-modal");
-  if (!modal) return;
-  modal.classList.remove("active");
-  document.documentElement.classList.remove("modal-open");
-}
-
-function setupCertModal() {
-  var closeBtn = document.getElementById("cert-modal-close");
-  var prevBtn = document.getElementById("cert-modal-prev");
-  var nextBtn = document.getElementById("cert-modal-next");
-  var backdrop = document.querySelector(".cert-modal-backdrop");
-
-  if (closeBtn) closeBtn.addEventListener("click", closeCertModal);
-  if (backdrop) backdrop.addEventListener("click", closeCertModal);
-
-  if (prevBtn) {
-    prevBtn.addEventListener("click", function () {
-      if (certModalState.certIndex > 0) {
-        certModalState.certIndex--;
-        updateCertModal();
-      }
-    });
-  }
-
-  if (nextBtn) {
-    nextBtn.addEventListener("click", function () {
-      var provider = certModalState.providers[certModalState.providerIndex];
-      if (certModalState.certIndex < provider.certificates.length - 1) {
-        certModalState.certIndex++;
-        updateCertModal();
-      }
-    });
-  }
-
-  document.addEventListener("keydown", function (e) {
-    var modal = document.getElementById("cert-modal");
-    if (!modal || !modal.classList.contains("active")) return;
-
-    if (e.key === "Escape") {
-      closeCertModal();
-    } else if (e.key === "ArrowLeft" && certModalState.certIndex > 0) {
-      certModalState.certIndex--;
-      updateCertModal();
-    } else if (e.key === "ArrowRight") {
-      var provider = certModalState.providers[certModalState.providerIndex];
-      if (certModalState.certIndex < provider.certificates.length - 1) {
-        certModalState.certIndex++;
-        updateCertModal();
-      }
-    }
-  });
-}
-
-// ==================== PROJECT GALLERY MODAL ====================
-var projGalleryState = { images: [], currentIndex: 0, projectName: "" };
 
 var projectGalleryData = {
   "Media Files Manager": [
@@ -716,91 +608,133 @@ function setupProjectGallery() {
       var projectName = this.getAttribute("data-project");
       var images = projectGalleryData[projectName];
       if (!images || images.length === 0) return;
-      openProjModal(projectName, images);
+      var slides = images.map(function (image, index) {
+        return { image: image, alt: projectName + " screenshot " + (index + 1) };
+      });
+      projectGallery.open(slides, projectName);
     });
   }
+}
 
-  // Setup modal controls
-  var closeBtn = document.getElementById("proj-modal-close");
-  var prevBtn = document.getElementById("proj-modal-prev");
-  var nextBtn = document.getElementById("proj-modal-next");
-  var backdrop = document.querySelector(".proj-modal-backdrop");
+// ==================== GALLERY LIGHTBOX ====================
+function createGallery(prefix) {
+  const modal = document.getElementById(prefix + "-modal");
+  const placeholder = document.getElementById(prefix + "-modal-img");
+  const prev = document.getElementById(prefix + "-modal-prev");
+  const next = document.getElementById(prefix + "-modal-next");
+  const counter = document.getElementById(prefix + "-modal-counter");
+  const title = document.getElementById(prefix + "-modal-title");
+  const description = document.getElementById(prefix + "-modal-desc");
+  let visibleImage = placeholder;
+  let session = null;
 
-  if (closeBtn) closeBtn.addEventListener("click", closeProjModal);
-  if (backdrop) backdrop.addEventListener("click", closeProjModal);
-
-  if (prevBtn) {
-    prevBtn.addEventListener("click", function () {
-      if (projGalleryState.currentIndex > 0) {
-        projGalleryState.currentIndex--;
-        updateProjModal();
-      }
-    });
-  }
-
-  if (nextBtn) {
-    nextBtn.addEventListener("click", function () {
-      if (projGalleryState.currentIndex < projGalleryState.images.length - 1) {
-        projGalleryState.currentIndex++;
-        updateProjModal();
-      }
-    });
-  }
-
-  document.addEventListener("keydown", function (e) {
-    var modal = document.getElementById("proj-modal");
-    if (!modal || !modal.classList.contains("active")) return;
-
-    if (e.key === "Escape") {
-      closeProjModal();
-    } else if (e.key === "ArrowLeft" && projGalleryState.currentIndex > 0) {
-      projGalleryState.currentIndex--;
-      updateProjModal();
-    } else if (e.key === "ArrowRight" && projGalleryState.currentIndex < projGalleryState.images.length - 1) {
-      projGalleryState.currentIndex++;
-      updateProjModal();
+  function getSlideImage(gallery, index, priority) {
+    let image = gallery.images.get(index);
+    if (!image) {
+      const slide = gallery.slides[index];
+      image = new Image();
+      image.id = placeholder.id;
+      image.className = placeholder.className;
+      image.fetchPriority = priority;
+      image.alt = slide.alt || slide.title;
+      image.src = optimizedImage(slide.image);
+      gallery.images.set(index, image);
+    } else if (priority === "high") {
+      image.fetchPriority = priority;
     }
+    return image;
+  }
+
+  function updateArrows(gallery, index) {
+    prev.style.visibility = index > 0 ? "visible" : "hidden";
+    next.style.visibility = index < gallery.slides.length - 1 ? "visible" : "hidden";
+  }
+
+  async function showSlide(gallery, index) {
+    gallery.requestedIndex = index;
+    const request = ++gallery.request;
+    const image = getSlideImage(gallery, index, "high");
+
+    try {
+      // Decode the detached image so the current one stays visible until the swap.
+      await image.decode();
+    } catch {
+      if (gallery.images.get(index) === image) gallery.images.delete(index);
+      if (session !== gallery || request !== gallery.request) return;
+      gallery.requestedIndex = gallery.displayedIndex ?? index;
+      if (gallery.displayedIndex === null) counter.textContent = "This image is unavailable.";
+      return;
+    }
+    if (session !== gallery || request !== gallery.request) return;
+
+    if (visibleImage !== image) {
+      visibleImage.replaceWith(image);
+      visibleImage = image;
+    }
+    gallery.displayedIndex = index;
+    const slide = gallery.slides[index];
+    if (title) title.textContent = slide.title;
+    if (description) description.textContent = slide.description;
+    counter.textContent = gallery.label + " — " + (index + 1) + " / " + gallery.slides.length;
+    updateArrows(gallery, index);
+
+    // Warm the two adjacent downloads while the visitor is viewing this slide.
+    for (const cachedIndex of gallery.images.keys()) {
+      if (Math.abs(cachedIndex - index) > 1) gallery.images.delete(cachedIndex);
+    }
+    if (index > 0) getSlideImage(gallery, index - 1, "low");
+    if (index + 1 < gallery.slides.length) getSlideImage(gallery, index + 1, "low");
+  }
+
+  function open(slides, label, index = 0) {
+    session = {
+      slides,
+      label,
+      images: new Map(),
+      displayedIndex: null,
+      requestedIndex: index,
+      request: 0,
+    };
+    if (visibleImage !== placeholder) {
+      visibleImage.replaceWith(placeholder);
+      visibleImage = placeholder;
+    }
+    if (title) title.textContent = "";
+    if (description) description.textContent = "";
+    counter.textContent = "";
+    updateArrows(session, index);
+    modal.inert = false;
+    modal.classList.add("active");
+    document.documentElement.classList.add("modal-open");
+    showSlide(session, index);
+  }
+
+  function close() {
+    session = null;
+    modal.inert = true;
+    modal.classList.remove("active");
+    document.documentElement.classList.remove("modal-open");
+  }
+
+  function move(offset) {
+    if (!session) return;
+    const index = session.requestedIndex + offset;
+    if (index >= 0 && index < session.slides.length) showSlide(session, index);
+  }
+
+  document.getElementById(prefix + "-modal-close").addEventListener("click", close);
+  modal.querySelector("." + prefix + "-modal-backdrop").addEventListener("click", close);
+  prev.addEventListener("click", () => move(-1));
+  next.addEventListener("click", () => move(1));
+
+  document.addEventListener("keydown", function (event) {
+    if (!session) return;
+    if (event.key === "Escape") close();
+    if (event.key === "ArrowLeft") move(-1);
+    if (event.key === "ArrowRight") move(1);
   });
-}
 
-function openProjModal(projectName, images) {
-  projGalleryState.projectName = projectName;
-  projGalleryState.images = images;
-  projGalleryState.currentIndex = 0;
-
-  var modal = document.getElementById("proj-modal");
-  if (!modal) return;
-  updateProjModal();
-  modal.classList.add("active");
-  document.documentElement.classList.add("modal-open");
-}
-
-function updateProjModal() {
-  var img = document.getElementById("proj-modal-img");
-  var counter = document.getElementById("proj-modal-counter");
-  var prevBtn = document.getElementById("proj-modal-prev");
-  var nextBtn = document.getElementById("proj-modal-next");
-
-  if (img) {
-    img.src = optimizedImage(projGalleryState.images[projGalleryState.currentIndex]);
-    img.alt = projGalleryState.projectName + " screenshot " + (projGalleryState.currentIndex + 1);
-  }
-  if (counter) {
-    counter.textContent = projGalleryState.projectName + " — " + (projGalleryState.currentIndex + 1) + " / " + projGalleryState.images.length;
-  }
-
-  // Show/hide arrows
-  if (prevBtn)
-    prevBtn.style.visibility = projGalleryState.currentIndex > 0 ? "visible" : "hidden";
-  if (nextBtn)
-    nextBtn.style.visibility = projGalleryState.currentIndex < projGalleryState.images.length - 1 ? "visible" : "hidden";
-}
-
-function closeProjModal() {
-  var modal = document.getElementById("proj-modal");
-  if (!modal) return;
-  modal.classList.remove("active");
-  document.documentElement.classList.remove("modal-open");
+  return { open };
 }
 
 // ==================== NAVIGATION ====================

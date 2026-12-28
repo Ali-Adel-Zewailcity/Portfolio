@@ -1013,7 +1013,6 @@ nav,
   border-radius: 12px;
   border: 2px solid rgba(180, 83, 9, 0.3);
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
-  transition: opacity 0.25s ease;
 }
 
 .proj-modal-counter {
